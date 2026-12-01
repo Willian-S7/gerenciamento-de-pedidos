@@ -8,12 +8,12 @@ import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import com.wil.gerenciamento_de_pedidos.dto.request.ItemPedidoRequest;
 import com.wil.gerenciamento_de_pedidos.dto.request.PedidoRequest;
 import com.wil.gerenciamento_de_pedidos.dto.response.ItemPedidoResponse;
 import com.wil.gerenciamento_de_pedidos.dto.response.PedidoResponse;
+import com.wil.gerenciamento_de_pedidos.exceptions.BusinessException;
 import com.wil.gerenciamento_de_pedidos.model.Cliente;
 import com.wil.gerenciamento_de_pedidos.model.ItemPedido;
 import com.wil.gerenciamento_de_pedidos.model.Pedido;
@@ -64,11 +64,11 @@ public class PedidoService {
         Produto produto = produtoService.buscarProduto(item.produtoId());
 
         if(item.quantidade() > produto.getQuantidadeEstoque()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Estoque insuficiente");
+            throw new BusinessException(HttpStatus.CONFLICT, "Estoque insuficiente");
         }
 
         if (!produto.isAtivo()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Produto inativo");        
+            throw new BusinessException(HttpStatus.CONFLICT, "Produto inativo");        
         }
 
         BigDecimal subTotal = produto.getPreco().multiply(BigDecimal.valueOf(item.quantidade()));
@@ -90,7 +90,7 @@ public class PedidoService {
         List<ItemPedido> itensPedidos = request.itens().stream().map(item -> itemPedidoMetodo(item, pedido)).toList();
 
         if (!cliente.isAtivo()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cliente inativo");
+            throw new BusinessException(HttpStatus.CONFLICT, "Cliente inativo");
         }
 
         BigDecimal valorTotal = itensPedidos.stream().map(subTotal -> subTotal.getSubtotal()).reduce(BigDecimal.ZERO, (total, valor) -> total.add(valor));
@@ -110,7 +110,7 @@ public class PedidoService {
     }
 
     public Pedido buscarPedido(Long id) {
-        return pedidoRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pedido não encontrado"));
+        return pedidoRepository.findById(id).orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND, "Pedido não encontrado"));
     }
 
     public PedidoResponse pedidoResponsePorId(Long id) {
@@ -118,7 +118,7 @@ public class PedidoService {
         return pedidoDTO(pedido);
     }
 
-    @Transactional 
+    @Transactional
     public PedidoResponse aprovarPedido(Long id) {
         Pedido pedido = buscarPedido(id);
 
@@ -130,11 +130,11 @@ public class PedidoService {
         Map<Long, Produto> produtosLock = new HashMap<>();
 
         if(pedido.getStatus() != StatusPedido.PENDENTE) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Apenas pedidos pendentes podem ser aprovados");
+            throw new BusinessException(HttpStatus.BAD_REQUEST, "Apenas pedidos pendentes podem ser aprovados");
         }
 
         for (Long idProduto : produtoIds) {
-            Produto produto = produtoRepository.buscarProdutoComLock(idProduto).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Produto não encontrado"));
+            Produto produto = produtoRepository.buscarProdutoComLock(idProduto).orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND, "Produto não encontrado"));
 
             produtosLock.put(idProduto, produto);
         }
@@ -143,7 +143,7 @@ public class PedidoService {
             Produto produto = produtosLock.get(item.getProduto().getId());
             
             if (item.getQuantidade() > produto.getQuantidadeEstoque()) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT, "Estoque insuficiente");
+                throw new BusinessException(HttpStatus.CONFLICT, "Estoque insuficiente");
             }
 
             produto.setQuantidadeEstoque(produto.getQuantidadeEstoque() - item.getQuantidade());
@@ -154,11 +154,11 @@ public class PedidoService {
         return pedidoDTO(pedido);
     }
 
-    @Transactional 
+    @Transactional
     public PedidoResponse CancelarPedido(Long id) {
         Pedido pedido = buscarPedido(id);
         if(pedido.getStatus() == StatusPedido.FINALIZADO || pedido.getStatus() == StatusPedido.CANCELADO) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Pedido não pode ser cancelado");
+            throw new BusinessException(HttpStatus.BAD_REQUEST, "Pedido não pode ser cancelado");
         }
         pedido.setStatus(StatusPedido.CANCELADO);
         return pedidoDTO(pedido);
@@ -168,7 +168,7 @@ public class PedidoService {
     public PedidoResponse finalizarPedido(Long id) {
         Pedido pedido = buscarPedido(id);
         if(pedido.getStatus() != StatusPedido.APROVADO) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Apenas pedidos aprovados podem ser finalizados");
+            throw new BusinessException(HttpStatus.BAD_REQUEST, "Apenas pedidos aprovados podem ser finalizados");
         }
 
         pedido.setStatus(StatusPedido.FINALIZADO);

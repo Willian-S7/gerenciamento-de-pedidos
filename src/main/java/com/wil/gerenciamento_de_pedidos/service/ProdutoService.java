@@ -5,10 +5,10 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import com.wil.gerenciamento_de_pedidos.dto.request.ProdutoRequest;
 import com.wil.gerenciamento_de_pedidos.dto.response.ProdutoResponse;
+import com.wil.gerenciamento_de_pedidos.exceptions.BusinessException;
 import com.wil.gerenciamento_de_pedidos.model.Produto;
 import com.wil.gerenciamento_de_pedidos.repository.ProdutoRepository;
 
@@ -40,7 +40,7 @@ public class ProdutoService {
         Produto produto = new Produto();
 
         if (request.quantidadeEstoque() < 0 || request.preco().compareTo(BigDecimal.ZERO) <= 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "estoque ou preço invalidos");
+            throw new BusinessException(HttpStatus.BAD_REQUEST, "estoque ou preço invalidos");
         }
 
         produto.setNome(request.nome());
@@ -54,7 +54,7 @@ public class ProdutoService {
     }
 
     public Produto buscarProduto(Long id) {
-        return produtoRepository.findById(id).orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND, "Produto não encontrado"));
+        return produtoRepository.findById(id).orElseThrow(()-> new BusinessException(HttpStatus.NOT_FOUND, "Produto não encontrado"));
     }
 
     public ProdutoResponse produtoResponsePorId(Long id) {
@@ -77,7 +77,7 @@ public class ProdutoService {
         Produto produto = buscarProduto(id);
 
         if (request.quantidadeEstoque() < 0 || request.preco().compareTo(BigDecimal.ZERO) <= 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "estoque ou preço invalidos");
+            throw new BusinessException(HttpStatus.BAD_REQUEST, "estoque ou preço invalidos");
         }
 
         produto.setNome(request.nome());

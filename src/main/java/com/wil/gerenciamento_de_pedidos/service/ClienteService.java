@@ -5,16 +5,16 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import com.wil.gerenciamento_de_pedidos.dto.request.ClienteRequest;
 import com.wil.gerenciamento_de_pedidos.dto.response.ClienteResponse;
+import com.wil.gerenciamento_de_pedidos.exceptions.BusinessException;
 import com.wil.gerenciamento_de_pedidos.model.Cliente;
 import com.wil.gerenciamento_de_pedidos.repository.ClienteRepository;
 
 import jakarta.transaction.Transactional;
 
-@Service 
+@Service
 public class ClienteService {
 
     private final ClienteRepository clienteRepository;
@@ -35,7 +35,7 @@ public class ClienteService {
         Cliente cliente = new Cliente();
 
         if(clienteRepository.existsByEmailIgnoreCase(request.email())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "E-mail já cadastrado");
+            throw new BusinessException(HttpStatus.CONFLICT, "E-mail já cadastrado");
         }
 
         cliente.setNome(request.nome());
@@ -48,7 +48,7 @@ public class ClienteService {
     }
 
     public Cliente buscarCliente(Long id) {
-        Cliente cliente = clienteRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Cliente não encontrado"));
+        Cliente cliente = clienteRepository.findById(id).orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND, "Cliente não encontrado"));
         return cliente;
     }
 
@@ -62,12 +62,11 @@ public class ClienteService {
         return clientes;
     }
 
-
     @Transactional 
     public ClienteResponse atualizarCliente(Long id, ClienteRequest request) {
         
         if(clienteRepository.existsByEmailIgnoreCase(request.email())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "E-mail já cadastrado");
+            throw new BusinessException(HttpStatus.CONFLICT, "E-mail já cadastrado");
         }
         Cliente cliente = buscarCliente(id);
         cliente.setNome(request.nome());
