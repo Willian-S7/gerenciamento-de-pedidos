@@ -17,6 +17,8 @@ import com.wil.gerenciamento_de_pedidos.dto.request.ProdutoRequest;
 import com.wil.gerenciamento_de_pedidos.dto.response.ProdutoResponse;
 import com.wil.gerenciamento_de_pedidos.service.ProdutoService;
 
+import jakarta.validation.Valid;
+
 @RestController
 @RequestMapping ("/produtos")
 public class ProdutoController {
@@ -28,7 +30,7 @@ public class ProdutoController {
     }
 
     @PostMapping 
-    public ResponseEntity<ProdutoResponse> cadastrarProduto(@RequestBody ProdutoRequest request) {
+    public ResponseEntity<ProdutoResponse> cadastrarProduto(@RequestBody @Valid ProdutoRequest request) {
         ProdutoResponse produto = produtoService.novoProduto(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(produto);
     } 
@@ -46,13 +48,13 @@ public class ProdutoController {
     }
 
     @GetMapping ("/estoque-baixo")
-    public ResponseEntity<List<ProdutoResponse>> consultarEstoqueBaixo(@RequestParam int quantidadeMinima) {
+    public ResponseEntity<List<ProdutoResponse>> consultarEstoqueBaixo(@RequestParam @Valid int quantidadeMinima) {
         List<ProdutoResponse> produtos = produtoService.listarProdutosComEstoqueBaixo(quantidadeMinima);
         return ResponseEntity.ok(produtos);
     }
 
     @PutMapping ("/{id}")
-    public ResponseEntity<ProdutoResponse> atualizarProduto(@PathVariable Long id, @RequestBody ProdutoRequest  request) {
+    public ResponseEntity<ProdutoResponse> atualizarProduto(@PathVariable Long id, @RequestBody @Valid ProdutoRequest request) {
         ProdutoResponse produto = produtoService.atualizarProduto(id, request);
         return ResponseEntity.status(HttpStatus.CREATED).body(produto);
     }

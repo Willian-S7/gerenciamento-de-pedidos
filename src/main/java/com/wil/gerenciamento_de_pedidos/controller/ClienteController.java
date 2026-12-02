@@ -17,6 +17,8 @@ import com.wil.gerenciamento_de_pedidos.dto.request.ClienteRequest;
 import com.wil.gerenciamento_de_pedidos.dto.response.ClienteResponse;
 import com.wil.gerenciamento_de_pedidos.service.ClienteService;
 
+import jakarta.validation.Valid;
+
 @RestController 
 @RequestMapping ("/clientes")
 public class ClienteController {
@@ -28,7 +30,7 @@ public class ClienteController {
     }
 
     @PostMapping
-    public ResponseEntity<ClienteResponse> cadastrarCliente(@RequestBody ClienteRequest request) {
+    public ResponseEntity<ClienteResponse> cadastrarCliente(@RequestBody @Valid ClienteRequest request) {
         ClienteResponse cliente = clienteService.novoCliente(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(cliente);
     }
@@ -46,7 +48,7 @@ public class ClienteController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ClienteResponse> atualizarCliente(@PathVariable Long id, @RequestBody ClienteRequest request) {
+    public ResponseEntity<ClienteResponse> atualizarCliente(@PathVariable Long id, @RequestBody @Valid ClienteRequest request) {
         ClienteResponse cliente = clienteService.atualizarCliente(id, request);
         return ResponseEntity.ok(cliente);
     }

@@ -16,6 +16,8 @@ import com.wil.gerenciamento_de_pedidos.dto.request.PedidoRequest;
 import com.wil.gerenciamento_de_pedidos.dto.response.PedidoResponse;
 import com.wil.gerenciamento_de_pedidos.service.PedidoService;
 
+import jakarta.validation.Valid;
+
 @RestController
 @RequestMapping ("/pedidos")
 public class PedidoController {
@@ -27,7 +29,7 @@ public class PedidoController {
     }
 
     @PostMapping 
-    public ResponseEntity<PedidoResponse> criarPedido(@RequestBody PedidoRequest request) {
+    public ResponseEntity<PedidoResponse> criarPedido(@RequestBody @Valid PedidoRequest request) {
         PedidoResponse pedido = pedidoService.criarPedido(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(pedido);
     }
